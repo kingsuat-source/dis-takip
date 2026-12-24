@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Diş İş Takip" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Diş Teknisyeni İş Takip</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="app-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5.5c-1.5 0-2.5-1-4-1-2.5 0-4.2 2.2-4.2 5.2 0 2.6 1 5 1.7 7.4.6 2.1.8 4.4 2 4.8 1.2.4 1.8-1.3 2.5-3.4.5-1.7 1-2.9 2-2.9s1.5 1.2 2 2.9c.7 2.1 1.3 3.8 2.5 3.4 1.2-.4 1.4-2.7 2-4.8.7-2.4 1.7-4.8 1.7-7.4 0-3-1.7-5.2-4.2-5.2-1.5 0-2.5 1-4 1z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="app-title">Diş İş Takip</h1>
+          <p class="app-subtitle" id="headerMonthLabel">Yükleniyor...</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <span class="month-total-pill" id="headerTotalPill">0 değer</span>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="app-main">
+      <!-- TAB 1: EKLE / ÖZET -->
+      <section class="tab-panel active" id="tab-add" aria-label="Özet ve İş Ekle">
+        <!-- Monthly Summary Card -->
+        <div class="summary-card">
+          <div class="summary-top">
+            <div>
+              <span class="summary-label">Bu Ay Toplam Değer</span>
+              <div class="summary-total" id="statTotal">0</div>
+            </div>
+            <div class="summary-splits">
+              <div class="split-badge protez">
+                <span>Protez</span>
+                <strong id="statProtez">0</strong>
+              </div>
+              <div class="split-badge tamir">
+                <span>Tamir</span>
+                <strong id="statTamir">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="subtype-mini-grid" id="subtypeMiniGrid">
+            <!-- Filled dynamically -->
+          </div>
+        </div>
+
+        <!-- Quick Add Form -->
+        <form class="card form-card" id="jobForm" autocomplete="off">
+          <div class="card-header-row">
+            <h2 class="card-title">Yeni İş Kaydet</h2>
+            <span class="auto-reset-note">Ay bitince sıfırlanır</span>
+          </div>
+
+          <!-- Barcode Input + Camera Scan & OCR Label Buttons -->
+          <div class="field-group">
+            <label for="barcodeInput">Barkod / Müracaat No <span class="opt">(İsteğe bağlı)</span></label>
+            <div class="barcode-row">
+              <input
+                type="text"
+                id="barcodeInput"
+                name="barcode"
+                placeholder="Barkodu okut veya numara yaz"
+                inputmode="text"
+              />
+              <button type="button" class="btn-scan" id="openScannerBtn" aria-label="Kamera ile barkod tara">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+                  <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                  <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+                  <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                  <line x1="7" y1="12" x2="17" y2="12"/>
+                </svg>
+                <span>Tara</span>
+              </button>
+            </div>
+            <label class="btn-ocr" id="ocrLabelBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              <span>Etiketten Tüm Bilgileri Oku (Hasta / Doktor / Tarih)</span>
+              <input type="file" id="ocrPhotoInput" accept="image/*" capture="environment" hidden />
+            </label>
+            <div class="ocr-progress hidden" id="ocrProgress">
+              <div class="ocr-progress-row">
+                <span id="ocrProgressText">Etiket okunuyor...</span>
+                <strong id="ocrProgressPct">0%</strong>
+              </div>
+              <div class="ocr-bar-track">
+                <div class="ocr-bar-fill" id="ocrBarFill"></div>
+              </div>
+            </div>
+            <div class="field-hint error hidden" id="barcodeDupHint"></div>
+          </div>
+
+          <!-- Main Branch Selection -->
+          <div class="field-group">
+            <label>Ana Dal Seç</label>
+            <div class="branch-grid" role="radiogroup" aria-label="Ana Dal">
+              <button type="button" class="branch-btn protez active" data-branch="Protez" aria-pressed="true">
+                <span class="branch-dot"></span>
+                Protez
+              </button>
+              <button type="button" class="branch-btn tamir" data-branch="Tamir" aria-pressed="false">
+                <span class="branch-dot"></span>
+                Tamir
+              </button>
+            </div>
+          </div>
+
+          <!-- Subtype Selection -->
+          <div class="field-group">
+            <label>İş Türü</label>
+            <div class="subtype-grid" id="subtypeGrid" role="radiogroup" aria-label="İş Türü">
+              <!-- Filled dynamically -->
+            </div>
+          </div>
+
+          <!-- Optional Details -->
+          <div class="two-col">
+            <div class="field-group">
+              <label for="doctorInput">Doktor / Klinik <span class="opt">(Ops.)</span></label>
+              <input type="text" id="doctorInput" placeholder="Örn: Dr. Ahmet" />
+            </div>
+            <div class="field-group">
+              <label for="patientInput">Hasta Adı <span class="opt">(Ops.)</span></label>
+              <input type="text" id="patientInput" placeholder="Örn: Ayşe Y." />
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="field-group">
+              <label for="dateInput">Tarih</label>
+              <input type="date" id="dateInput" required />
+            </div>
+            <div class="field-group">
+              <label for="noteInput">Kısa Not <span class="opt">(Ops.)</span></label>
+              <input type="text" id="noteInput" placeholder="Örn: Acil, A2 renk" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary btn-block" id="saveJobBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            <span>İşi Kaydet</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- TAB 2: BU AYIN LİSTESİ -->
+      <section class="tab-panel" id="tab-list" aria-label="Bu Ayın İşleri">
+        <div class="card filter-card">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="search" id="searchInput" placeholder="Barkod, doktor, hasta veya tür ara..." />
+          </div>
+          <div class="filter-chips" role="tablist">
+            <button type="button" class="filter-chip active" data-filter="all">Tümü</button>
+            <button type="button" class="filter-chip" data-filter="Protez">Protez</button>
+            <button type="button" class="filter-chip" data-filter="Tamir">Tamir</button>
+          </div>
+        </div>
+
+        <div class="list-meta" id="listMeta">0 kayıt gösteriliyor</div>
+        <div class="jobs-list" id="jobsList">
+          <!-- Filled dynamically -->
+        </div>
+      </section>
+
+      <!-- TAB 3: GEÇMİŞ AYLAR & YEDEK -->
+      <section class="tab-panel" id="tab-archive" aria-label="Geçmiş Aylar ve Yedek">
+        <div class="card">
+          <h2 class="card-title">Aylık Döngü ve Yedek</h2>
+          <p class="muted-text">
+            Her yeni ayda ana ekran sayaçları ve bu ayın listesi otomatik olarak <strong>0'dan</strong> başlar. Önceki aylar aşağıda güvenle saklanır.
+          </p>
+
+          <div class="action-stack">
+            <button type="button" class="btn-secondary" id="exportCsvBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="8" y1="13" x2="16" y2="13"/>
+                <line x1="8" y1="17" x2="16" y2="17"/>
+              </svg>
+              <span>Bu Ayı Excel (CSV) İndir</span>
+            </button>
+
+            <div class="two-col">
+              <button type="button" class="btn-secondary" id="exportJsonBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                <span>Yedek İndir</span>
+              </button>
+              <label class="btn-secondary file-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <span>Yedek Yükle</span>
+                <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
+              </label>
+            </div>
+
+            <button type="button" class="btn-danger-outline" id="manualResetBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="1 4 1 10 7 10"/>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+              </svg>
+              <span>Bu Ayı Arşivle ve Sıfırla</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <h2 class="card-title">Geçmiş Aylar</h2>
+            <span class="badge-soft" id="archiveCountBadge">0 ay</span>
+          </div>
+          <div class="archive-list" id="archiveList">
+            <!-- Filled dynamically -->
+          </div>
+        </div>
+
+        <div class="card install-card" id="installCard">
+          <h2 class="card-title">Telefona Kur (Android &amp; iPhone)</h2>
+          <p class="muted-text" id="installHintText">
+            <strong>Android (Chrome):</strong> Sağ üstteki <strong>⋮</strong> menüsünden <strong>"Ana ekrana ekle"</strong> de.<br />
+            <strong>iPhone (Safari):</strong> Alttaki <strong>Paylaş</strong> simgesine basıp <strong>"Ana Ekrana Ekle"</strong> de.
+          </p>
+          <button type="button" class="btn-primary btn-block hidden" id="installAppBtn">
+            Uygulamayı Telefona Kur
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Ana Menü">
+      <button type="button" class="nav-btn active" data-tab="add">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/>
+          <line x1="12" y1="8" x2="12" y2="16"/>
+          <line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        <span>Ekle</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="list">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="8" y1="6" x2="21" y2="6"/>
+          <line x1="8" y1="12" x2="21" y2="12"/>
+          <line x1="8" y1="18" x2="21" y2="18"/>
+          <circle cx="4" cy="6" r="1" fill="currentColor"/>
+          <circle cx="4" cy="12" r="1" fill="currentColor"/>
+          <circle cx="4" cy="18" r="1" fill="currentColor"/>
+        </svg>
+        <span>Bu Ay</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="archive">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="21 8 21 21 3 21 3 8"/>
+          <rect x="1" y="3" width="22" height="5"/>
+          <line x1="10" y1="12" x2="14" y2="12"/>
+        </svg>
+        <span>Arşiv</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Barcode Scanner Modal -->
+  <div class="modal-backdrop hidden" id="scannerModal" role="dialog" aria-modal="true" aria-labelledby="scannerTitle">
+    <div class="modal-sheet scanner-sheet">
+      <div class="modal-header">
+        <h3 id="scannerTitle">Barkod / QR Kod Tara</h3>
+        <button type="button" class="icon-close-btn" id="closeScannerBtn" aria-label="Kapat">×</button>
+      </div>
+      <div class="scanner-body">
+        <div class="scanner-viewport">
+          <video id="scannerVideo" playsinline muted autoplay></video>
+          <div id="html5QrContainer" class="hidden" style="width:100%;height:100%;"></div>
+          <div class="scan-frame" aria-hidden="true">
+            <div class="scan-line"></div>
+          </div>
+          <div class="scanner-overlay-msg hidden" id="scannerOverlayMsg"></div>
+        </div>
+        <p class="scanner-status" id="scannerStatus">Kamera başlatılıyor...</p>
+        <div class="scanner-actions">
+          <button type="button" class="btn-secondary hidden" id="torchBtn">Fener</button>
+          <label class="btn-secondary file-label">
+            <span>Fotoğraftan Oku</span>
+            <input type="file" id="scanPhotoInput" accept="image/*" capture="environment" hidden />
+          </label>
+          <button type="button" class="btn-secondary" id="cancelScannerBtn">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Job Modal -->
+  <div class="modal-backdrop hidden" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="editTitle">İşi Düzenle</h3>
+        <button type="button" class="icon-close-btn" id="closeEditBtn" aria-label="Kapat">×</button>
+      </div>
+      <form id="editForm" class="modal-form" autocomplete="off">
+        <input type="hidden" id="editIdInput" />
+        <div class="field-group">
+          <label for="editBarcodeInput">Barkod / İş No</label>
+          <input type="text" id="editBarcodeInput" />
+        </div>
+        <div class="two-col">
+          <div class="field-group">
+            <label for="editBranchSelect">Ana Dal</label>
+            <select id="editBranchSelect">
+              <option value="Protez">Protez</option>
+              <option value="Tamir">Tamir</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="editSubtypeSelect">İş Türü</label>
+            <select id="editSubtypeSelect"></select>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field-group">
+            <label for="editDoctorInput">Doktor / Klinik</label>
+            <input type="text" id="editDoctorInput" />
+          </div>
+          <div class="field-group">
+            <label for="editPatientInput">Hasta Adı</label>
+            <input type="text" id="editPatientInput" />
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field-group">
+            <label for="editDateInput">Tarih</label>
+            <input type="date" id="editDateInput" required />
+          </div>
+          <div class="field-group">
+            <label for="editNoteInput">Not</label>
+            <input type="text" id="editNoteInput" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="cancelEditBtn">Vazgeç</button>
+          <button type="submit" class="btn-primary">Güncelle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Archive Detail Modal -->
+  <div class="modal-backdrop hidden" id="archiveDetailModal" role="dialog" aria-modal="true" aria-labelledby="archiveDetailTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="archiveDetailTitle">Geçmiş Ay Detayı</h3>
+        <button type="button" class="icon-close-btn" id="closeArchiveDetailBtn" aria-label="Kapat">×</button>
+      </div>
+      <div class="archive-detail-body" id="archiveDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
